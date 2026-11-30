@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTMX Híbrido: HTML + JSON con Mustache</title>
+
+    <!-- SIEMPRE antes de cargar htmx.org -->
+    <meta name="htmx-config" content='{"selfRequestsOnly":false}'>
+
+    <!-- HTMX v2 -->
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+
+    <!-- Extensión oficial Client-Side Templates -->
+    <script src="https://unpkg.com/htmx-ext-client-side-templates@2.0.0/client-side-templates.js"></script>
+
+    <!-- Motor Mustache -->
+    <script src="https://unpkg.com/mustache@4.2.0/mustache.min.js"></script>
+</head>
+<body hx-ext="client-side-templates">
+
+    <header>
+        <h1>Directorio de Personas</h1>
+        <p>Ejemplo híbrido: listado en <strong>HTML</strong> y ficha en <strong>JSON + Mustache</strong>.</p>
+
+        <button hx-get="http://localhost:8080/api/personas" hx-target="#contenedor-lista">
+            Cargar 5 nombres (HTML)
+        </button>
+    </header>
+
+    <hr>
+
+    <main>
+        <section>
+            <h2>Listado (HTML)</h2>
+            <div id="contenedor-lista">
+                Pulsa el botón para cargar la lista...
+            </div>
+        </section>
+
+        <section>
+            <h2>Detalle (JSON → Mustache)</h2>
+            <div id="panel-detalle">
+                Haz clic en un nombre de la lista...
+            </div>
+        </section>
+    </main>
+
+    <template id="plantilla-detalle">
+        <div>
+            <h3>{{nombre}}</h3>
+            <p>{{mensaje}}</p>
+        </div>
+    </template>
+
+</body>
+</html>
