@@ -1,0 +1,20 @@
+
+LEEME
+-----
+
+Modificación sobre el servidor StudentServer-vs1.1. Esto permite cargar el combo de se Modulos de forma dinámica, 
+de forma que si añades un modulo nuevo, el combo se 'refresca' automáticamente. 
+
+Gracias, Arai!!!
+
+<div hx-get="http://localhost:8080/api/getModuleList" hx-trigger="load" hx-target="#modulos"></div>
+    <select id="modulos" 
+            hx-get="http://localhost:8080/api/getModuleById/"
+            hx-trigger="change" 
+            hx-target="#tablaModulos"
+            hx-on::config-request="event.detail.path += this.value" >
+    </select>
+	.
+	.
+	.
+	
