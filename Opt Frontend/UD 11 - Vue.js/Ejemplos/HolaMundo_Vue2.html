@@ -1,0 +1,32 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Probando Vue versión 2</title>
+    </head>
+    <body>
+        <h1>¡Hola!</h1>
+
+        <!-- PASO 2. ¿Dónde quieres que trabaje Vue? Le damos la id "app" -->
+        <div id="app">
+            <!-- PASO 3. Saludo es la variable que vamos a mostrar -->
+            <h2>{{ saludo }}</h2>
+        </div>
+
+        <!-- PASO 1. Le ponemos el script de Vue (la versión 2)-->
+        <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+    </body>
+
+    <script>
+
+        // 2. Creamos la instancia de Vue y le decimos dónde actuar (id="app")
+        // En data ponemos las variables que queremos que Vue vigile y actualice automáticamente
+        // En este caso, es la variable "saludo". La interpolaremos en el HTML con {{ saludo }} 
+        const app = new Vue({
+            el: '#app',
+            data: {
+                saludo: 'Hola, soy nuevo por aquí'
+            }
+        });
+    </script>
+
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ejercicio Vue 2 - Inventario</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 550px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+        form { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+        input { padding: 0.4rem; flex: 1; }
+        button { padding: 0.4rem 0.8rem; cursor: pointer; }
+        ul { list-style: none; padding: 0; }
+        li { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem; border-bottom: 1px solid #ddd; }
+        .agotado { text-decoration: line-through; color: #b91c1c; }
+        .acciones { display: flex; gap: 0.4rem; }
+        .resumen { margin-top: 1.5rem; padding: 0.8rem; background: #f1f5f9; border-radius: 6px; }
+        [v-cloak] { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="app" v-cloak>
+        <h2>Inventario de Tienda</h2>
+
+        <!-- 1. Formulario con v-model, @submit.prevent y :disabled -->
+        <form @submit.prevent="agregarProducto">
+            <input type="text" v-model.trim="nuevoNombre" placeholder="Nombre del producto">
+            <input type="number" v-model.number="nuevoPrecio" placeholder="Precio (€)" step="0.01">
+            <button type="submit" :disabled="nuevoNombre === '' || nuevoPrecio <= 0">
+                Añadir
+            </button>
+        </form>
+
+        <!-- 2. Renderizado condicional con v-if / v-else -->
+        <p v-if="productos.length === 0">No hay productos en el inventario.</p>
+
+        <ul v-else>
+            <!-- 3. Bucle v-for con :key y clase dinámica :class -->
+            <li v-for="(item, index) in productos" :key="item.id">
+                <span :class="{ agotado: item.agotado }">
+                    <strong>{{ item.nombre }}</strong> — {{ item.precio }} €
+                </span>
+
+                <div class="acciones">
+                    <!-- 4. Eventos @click para modificar estado o eliminar -->
+                    <button @click="item.agotado = !item.agotado">
+                        {{ item.agotado ? 'Reponer' : 'Agotado' }}
+                    </button>
+                    <button @click="eliminarProducto(index)">Eliminar</button>
+                </div>
+            </li>
+        </ul>
+
+        <!-- 5. Panel ocultable con v-show -->
+        <div style="margin-top: 1rem;">
+            <button @click="mostrarResumen = !mostrarResumen">
+                {{ mostrarResumen ? 'Ocultar resumen' : 'Ver resumen' }}
+            </button>
+
+            <div v-show="mostrarResumen" class="resumen">
+                Total de referencias registradas: <strong>{{ productos.length }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carga de Vue 2 como librería ligera vía CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+
+    <script>
+        const app = new Vue({
+            el: '#app',
+            data: {
+                nuevoNombre: '',
+                nuevoPrecio: '',
+                mostrarResumen: true,
+                productos: [
+                    { id: 1, nombre: 'Teclado mecánico', precio: 59.95, agotado: false },
+                    { id: 2, nombre: 'Ratón inalámbrico', precio: 24.50, agotado: true }
+                ]
+            },
+            methods: {
+                agregarProducto() {
+                    if (this.nuevoNombre === '' || this.nuevoPrecio <= 0) return;
+
+                    this.productos.push({
+                        id: Date.now(),
+                        nombre: this.nuevoNombre,
+                        precio: this.nuevoPrecio,
+                        agotado: false
+                    });
+
+                    // Limpiamos los inputs tras añadir
+                    this.nuevoNombre = '';
+                    this.nuevoPrecio = '';
+                },
+                eliminarProducto(indice) {
+                    this.productos.splice(indice, 1);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

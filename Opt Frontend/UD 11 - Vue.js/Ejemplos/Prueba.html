@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reactividad en Vue 3</title>
+
+    <!-- Cargamos Vue 3 desde CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 500px; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
+        .caja { border: 1px solid #ddd; border-radius: 8px; padding: 1.5rem; }
+        button { padding: 0.5rem 1rem; cursor: pointer; border-radius: 6px; border: none; background: #0f766e; color: white; font-size: 1rem; }
+        button:hover { background: #115e59; }
+        .secundario { background: #64748b; margin-left: 0.5rem; }
+        .aviso { color: #0f766e; font-weight: bold; margin-top: 1rem; }
+    </style>
+</head>
+<body>
+
+    <!-- Contenedor donde actúa Vue -->
+    <div id="app" class="caja">
+        <h2>Reactividad básica en Vue</h2>
+        
+        <!-- 1. Interpolación: se actualiza sola cuando cambia "contador" -->
+        <p>Has pulsado el botón <strong>{{ contador }}</strong> veces.</p>
+        
+        <!-- 2. Eventos: @click ejecuta la función o modifica la variable directamente -->
+        <button @click="sumar">Sumar +1</button>
+        <button @click="contador = 0" class="secundario">Reiniciar</button>
+
+        <!-- 3. Renderizado condicional declarativo -->
+        <p v-if="contador >= 5" class="aviso">
+            ¡Has llegado a 5 o más! Este mensaje aparece solo.
+        </p>
+    </div>
+
+    <script>
+        const { createApp, ref } = Vue
+
+        createApp({
+            setup() {
+                // Variable reactiva: Vue vigila sus cambios automáticamente
+                const contador = ref(0)
+
+                function sumar() {
+                    // En JavaScript se lee/modifica con .value
+                    contador.value++
+                }
+
+                // Exponemos la variable y la función al HTML
+                return {
+                    contador,
+                    sumar
+                }
+            }
+        }).mount('#app')
+    </script>
+
+</body>
+</html>

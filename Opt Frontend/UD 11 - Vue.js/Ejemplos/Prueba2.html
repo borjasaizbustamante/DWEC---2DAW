@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi primera prueba con Vue 3</title>
+
+    <!-- 1. Cargamos Vue 3 directamente desde CDN (sin Node.js) -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 700px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+        section { border: 1px solid #ddd; border-radius: 8px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; }
+        button { padding: 0.5rem 1rem; cursor: pointer; border-radius: 6px; border: 1px solid #0f766e; background: #0f766e; color: white; }
+        button:hover { background: #115e59; }
+        ul { list-style: none; padding: 0; }
+        li { padding: 0.5rem; border-bottom: 1px solid #eee; cursor: pointer; }
+        li:hover { background: #f0fdfa; color: #0f766e; font-weight: bold; }
+        .error { color: #b91c1c; background: #fef2f2; padding: 0.75rem; border-radius: 6px; }
+        .ficha { background: #f8fafc; padding: 1rem; border-left: 4px solid #0f766e; }
+    </style>
+</head>
+<body>
+
+    <!-- 2. Contenedor raíz donde Vue tomará el control -->
+    <div id="app">
+        <h1>Pruebas con Vue.js 3</h1>
+
+        <!-- BLOQUE 1: Reactividad pura en local -->
+        <section>
+            <h2>1. Reactividad básica (Contador)</h2>
+            <p>Has pulsado el botón <strong>{{ contador }}</strong> veces.</p>
+            
+            <!-- @click equivale a v-on:click -->
+            <button @click="sumar">Sumar +1</button>
+            <button @click="contador = 0" style="background: #64748b; border-color: #64748b; margin-left: 0.5rem;">
+                Reiniciar
+            </button>
+
+            <!-- v-if pinta o elimina este párrafo automáticamente según la condición -->
+            <p v-if="contador >= 5" style="color: #0f766e;">
+                ¡Has llegado a 5 o más! Este mensaje aparece solo.
+            </p>
+        </section>
+
+        <!-- BLOQUE 2: Consumo de API REST de Spring Boot -->
+        <section>
+            <h2>2. Directorio desde Spring Boot (:8080)</h2>
+            
+            <button @click="cargarPersonas" :disabled="cargando">
+                {{ cargando ? 'Cargando...' : 'Cargar personas (JSON)' }}
+            </button>
+
+            <!-- Si hay error (p. ej. 404 o servidor apagado) -->
+            <p v-if="error" class="error">{{ error }}</p>
+
+            <!-- Listado declarativo con v-for -->
+            <ul v-if="personas.length > 0">
+                <li 
+                    v-for="nombre in personas" 
+                    :key="nombre" 
+                    @click="verDetalle(nombre)"
+                >
+                    {{ nombre }}
+                </li>
+            </ul>
+
+            <!-- Panel de detalle (sustituye a la plantilla Mustache) -->
+            <div v-if="personaSeleccionada" class="ficha">
+                <h3>{{ personaSeleccionada.nombre }}</h3>
+                <p>{{ personaSeleccionada.mensaje }}</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- 3. Lógica de Vue (Composition API) -->
+    <script>
+        const { createApp, ref } = Vue
+
+        createApp({
+            setup() {
+                // --- ESTADO REACTIVO (Variables que provocan repintado al cambiar) ---
+                const contador = ref(0)
+                const personas = ref([])
+                const personaSeleccionada = ref(null)
+                const cargando = ref(false)
+                const error = ref(null)
+
+                // --- FUNCIONES ---
+                function sumar() {
+                    // En JS se accede al valor con .value; en el HTML se usa directo
+                    contador.value++
+                }
+
+                async function cargarPersonas() {
+                    cargando.value = true
+                    error.value = null
+                    personaSeleccionada.value = null
+
+                    try {
+                        // Petición estándar con fetch() esperando un JSON ["Ane", "Iker", ...]
+                        const res = await fetch('http://localhost:8080/api/personas')
+                        if (!res.ok) throw new Error(`Error HTTP ${res.status}`)
+                        
+                        personas.value = await res.json()
+                    } catch (err) {
+                        // Si aún no tienes el endpoint en JSON, cargamos datos de respaldo para probar
+                        error.value = 'No se pudo conectar a :8080 (o no devuelve JSON). Mostrando datos locales de prueba:'
+                        personas.value = ['Ane', 'Iker', 'Lucía', 'Mateo', 'Nerea']
+                    } finally {
+                        cargando.value = false
+                    }
+                }
+
+                async function verDetalle(nombre) {
+                    error.value = null
+                    try {
+                        const res = await fetch(`http://localhost:8080/api/personas/${nombre}`)
+                        if (res.status === 404) {
+                            error.value = `No se encontraron datos para ${nombre} (404)`
+                            personaSeleccionada.value = null
+                            return
+                        }
+                        personaSeleccionada.value = await res.json()
+                    } catch (err) {
+                        // Respaldo si Spring Boot está apagado
+                        personaSeleccionada.value = {
+                            nombre: nombre,
+                            mensaje: `Datos simulados en local de ${nombre}`
+                        }
+                    }
+                }
+
+                // Todo lo que devuelvas aquí queda disponible en el <template> HTML
+                return {
+                    contador,
+                    personas,
+                    personaSeleccionada,
+                    cargando,
+                    error,
+                    sumar,
+                    cargarPersonas,
+                    verDetalle
+                }
+            }
+        }).mount('#app')
+    </script>
+
+</body>
+</html>

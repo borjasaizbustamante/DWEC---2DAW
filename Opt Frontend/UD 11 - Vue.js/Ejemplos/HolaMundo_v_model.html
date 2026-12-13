@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Probando v-bind en Vue 2</title>
+    </head>
+    <body>
+        <h1>V-Model</h1>
+
+        <div id="app">
+            <h1>Bienvenido/a, {{ nombre }}</h1>
+            <h4>¿Cuál es tu nombre? 👇</h4>
+            <input type="text" v-model="nombre">
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+
+        <script>
+            const app = new Vue({
+                el: '#app',
+                data: {
+                    nombre: "Invitado/a"
+                }
+            });
+        </script>
+    </body>
+</html>

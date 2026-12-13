@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Probando v-show en Vue 2</title>
+    </head>
+    <body>
+        <h1>¡Hola!</h1>
+
+        <!-- PASO 2. ¿Dónde quieres que trabaje Vue? Le damos la id "app" -->
+        <div id="app">
+            <!-- PASO 3. v-show oculta/muestra con CSS (display: none) según el valor de "mostrar" -->
+            <h2 v-show="mostrar">{{ saludo }}</h2>
+
+            <!-- Botón para cambiar el valor entre true y false -->
+            <button @click="mostrar = !mostrar">
+                {{ mostrar ? 'Ocultar saludo' : 'Mostrar saludo' }}
+            </button>
+        </div>
+
+        <!-- PASO 1. Le ponemos el script de Vue (la versión 2) -->
+        <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+
+        <script>
+
+            // Añadimos la variable booblean "mostrar"
+            const app = new Vue({
+                el: '#app',
+                data: {
+                    saludo: 'Hola, soy nuevo por aquí',
+                    mostrar: true
+                }
+            });
+        </script>
+    </body>
+</html>

@@ -1,0 +1,36 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Probando Vue versión 3</title>
+    </head>
+    <body>
+        <h1>¡Hola!</h1>
+
+        <!-- PASO 2. ¿Dónde quieres que trabaje Vue? Le damos la id "app" -->
+        <div id="app">
+            <!-- PASO 3. Saludo es la variable que vamos a mostrar -->
+            <h2>{{ saludo }}</h2>
+        </div>
+
+        <!-- PASO 1. Le ponemos el script de Vue (la versión 3) -->
+        <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+        <script>
+            // Extraemos createApp y ref del objeto global Vue
+            const { createApp, ref } = Vue;
+
+            // 2. Creamos la aplicación de Vue
+            createApp({
+                setup() {
+                    // En setup() creamos las variables reactivas con ref()
+                    const saludo = ref('Hola, soy nuevo por aquí');
+
+                    // Devolvemos lo que queremos que esté disponible en el HTML ({{ saludo }})
+                    return {
+                        saludo
+                    };
+                }
+            }).mount('#app'); // 3. Le decimos dónde actuar (id="app")
+        </script>
+    </body>
+</html>

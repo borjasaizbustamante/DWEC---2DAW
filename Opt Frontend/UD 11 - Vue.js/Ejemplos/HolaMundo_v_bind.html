@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Probando v-bind en Vue 2</title>
+    </head>
+    <body>
+        <h1>Ejemplo de v-bind</h1>
+
+        <div id="app">
+            <img v-bind:src="img" v-bind:title="titleName">
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+
+        <script>
+            const app = new Vue({
+                el: '#app',
+                data: {
+                    img: "https://images.unsplash.com/photo-1581375074612-d1fd0e661aeb?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=751&q=80",
+                    titleName: "Imagen de fruta cortada"
+                }
+            });
+        </script>
+    </body>
+</html>

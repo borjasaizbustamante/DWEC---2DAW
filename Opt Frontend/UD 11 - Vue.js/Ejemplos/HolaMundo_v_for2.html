@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Probando v-bind en Vue 2</title>
+    </head>
+    <body>
+        <h1>Renderizado de objetos con keys:</h1>
+
+        <div id="app">
+            <span v-for="dia in listadoKeys">
+                {{dia.diaSemana + ' '}}
+            </span>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+
+        <script>
+            const app = new Vue({
+                el: '#app',
+                data: {
+                    listadoKeys: [
+                        {diaSemana: "lunes"},
+                        {diaSemana: "martes"},
+                        {diaSemana: "miércoles"},
+                        {diaSemana: "jueves"},
+                        {diaSemana: "viernes"},
+                        {diaSemana: "sábado"},
+                        {diaSemana: "domingo"}
+                    ]
+                }
+            });
+        </script>
+    </body>
+</html>
