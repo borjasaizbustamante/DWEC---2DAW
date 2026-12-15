@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestor de Tareas</title>
+  <!-- Cargamos Vue 3 como librería ligera desde CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+  <style>
+    .contenedor {
+      max-width: 680px;
+      margin: 2.5rem auto;
+      padding: 2rem;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background-color: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      border-top: 6px solid #42b883;
+    }
+    h1 { color: #35495e; margin-top: 0; text-align: center; }
+    .formulario { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .input-texto { flex: 1; padding: 0.6rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1rem; }
+    .select-prioridad { padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px; background-color: #f8fafc; }
+    .btn-agregar { padding: 0.6rem 1.2rem; background-color: #42b883; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .btn-agregar:disabled { background-color: #94a3b8; cursor: not-allowed; }
+    .filtros { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    .filtros button { padding: 0.4rem 0.9rem; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 20px; cursor: pointer; }
+    .filtros button.activo { background-color: #35495e; color: white; border-color: #35495e; }
+    .mensaje-vacio { text-align: center; color: #64748b; padding: 1.5rem; background-color: #f8fafc; border-radius: 8px; }
+    .lista-tareas { list-style: none; padding: 0; margin: 0; }
+    .item-tarea { display: flex; justify-content: space-between; align-items: center; padding: 0.85rem; border-bottom: 1px solid #e2e8f0; }
+    .info-tarea { display: flex; align-items: center; gap: 0.75rem; }
+    .tarea-completada .titulo-tarea { text-decoration: line-through; color: #94a3b8; }
+    .etiqueta-prioridad { font-size: 0.75rem; font-weight: bold; padding: 0.2rem 0.55rem; border-radius: 4px; text-transform: uppercase; }
+    .prioridad-alta { background-color: #fee2e2; color: #b91c1c; }
+    .prioridad-media { background-color: #fef3c7; color: #b45309; }
+    .prioridad-baja { background-color: #dcfce7; color: #15803d; }
+    .acciones { display: flex; gap: 0.4rem; }
+    .btn-estado, .btn-eliminar, .btn-toggle { padding: 0.35rem 0.7rem; border: none; border-radius: 5px; cursor: pointer; font-size: 0.85rem; }
+    .btn-estado { background-color: #e0f2fe; color: #0369a1; }
+    .btn-eliminar { background-color: #fee2e2; color: #b91c1c; }
+    .seccion-resumen { margin-top: 1.5rem; padding-top: 1rem; border-top: 2px solid #f1f5f9; }
+    .btn-toggle { background-color: #35495e; color: white; }
+    .panel-estadisticas { display: flex; justify-content: space-around; margin-top: 1rem; padding: 1rem; background-color: #f8fafc; border-radius: 8px; }
+    .panel-estadisticas p { margin: 0; color: #334155; }
+  </style>
+</head>
+<body>
+  <!-- 1. PLANTILLA HTML -->
+  <div id="app">
+    <main class="contenedor">
+      <h1>Gestor de Tareas</h1>
+
+      <form @submit.prevent="agregarTarea" class="formulario">
+        <input
+          v-model="nuevoTitulo"
+          type="text"
+          placeholder="Tarea..."
+          class="input-texto"
+        />
+        <select v-model="nuevaPrioridad" class="select-prioridad">
+          <option value="Alta">Alta</option>
+          <option value="Media">Media</option>
+          <option value="Baja">Baja</option>
+        </select>
+        <button type="submit" :disabled="nuevoTitulo.trim() === ''" class="btn-agregar">
+          Añadir tarea
+        </button>
+      </form>
+
+      <div class="filtros">
+        <button @click="filtroActual = 'todas'" :class="{ activo: filtroActual === 'todas' }">Todas</button>
+        <button @click="filtroActual = 'pendientes'" :class="{ activo: filtroActual === 'pendientes' }">Pendientes</button>
+        <button @click="filtroActual = 'completadas'" :class="{ activo: filtroActual === 'completadas' }">Completadas</button>
+      </div>
+
+      <p v-if="tareasFiltradas.length === 0" class="mensaje-vacio">
+        No hay tareas para mostrar en esta vista.
+      </p>
+
+      <ul v-else class="lista-tareas">
+        <li
+          v-for="tarea in tareasFiltradas"
+          :key="tarea.id"
+          class="item-tarea"
+          :class="{ 'tarea-completada': tarea.completada }"
+        >
+          <div class="info-tarea">
+            <span class="etiqueta-prioridad" :class="`prioridad-${tarea.prioridad.toLowerCase()}`">
+              {{ tarea.prioridad }}
+            </span>
+            <span class="titulo-tarea">{{ tarea.titulo }}</span>
+          </div>
+
+          <div class="acciones">
+            <button @click="alternarEstado(tarea)" class="btn-estado">
+              {{ tarea.completada ? 'Reabrir' : 'Completar' }}
+            </button>
+            <button @click="eliminarTarea(tarea.id)" class="btn-eliminar">
+              Eliminar
+            </button>
+          </div>
+        </li>
+      </ul>
+
+      <div class="seccion-resumen">
+        <button @click="mostrarEstadisticas = !mostrarEstadisticas" class="btn-toggle">
+          {{ mostrarEstadisticas ? 'Ocultar estadísticas' : 'Mostrar estadísticas' }}
+        </button>
+
+        <div v-show="mostrarEstadisticas" class="panel-estadisticas">
+          <p><strong>Total de tareas:</strong> {{ totalTareas }}</p>
+          <p><strong>Pendientes:</strong> {{ tareasPendientes }}</p>
+          <p><strong>Progreso:</strong> {{ porcentajeProgreso }}% completado</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 2. LÓGICA VUE 3 -->
+  <script>
+    const { createApp, ref, computed, watch } = Vue
+
+    createApp({
+      setup() {
+        const tareasGuardadas = localStorage.getItem('mis_tareas_vue')
+        const tareas = ref(tareasGuardadas ? JSON.parse(tareasGuardadas) : [])
+
+        const nuevoTitulo = ref('')
+        const nuevaPrioridad = ref('Media')
+        const filtroActual = ref('todas')
+        const mostrarEstadisticas = ref(true)
+
+        function agregarTarea() {
+          if (nuevoTitulo.value.trim() === '') return
+          tareas.value.push({
+            id: Date.now(),
+            titulo: nuevoTitulo.value.trim(),
+            prioridad: nuevaPrioridad.value,
+            completada: false
+          })
+          nuevoTitulo.value = ''
+          nuevaPrioridad.value = 'Media'
+        }
+
+        function alternarEstado(tarea) {
+          tarea.completada = !tarea.completada
+        }
+
+        function eliminarTarea(id) {
+          tareas.value = tareas.value.filter((t) => t.id !== id)
+        }
+
+        const tareasFiltradas = computed(() => {
+          if (filtroActual.value === 'pendientes') return tareas.value.filter((t) => !t.completada)
+          if (filtroActual.value === 'completadas') return tareas.value.filter((t) => t.completada)
+          return tareas.value
+        })
+
+        const totalTareas = computed(() => tareas.value.length)
+        const tareasPendientes = computed(() => tareas.value.filter((t) => !t.completada).length)
+        const porcentajeProgreso = computed(() => {
+          if (totalTareas.value === 0) return 0
+          const completadas = totalTareas.value - tareasPendientes.value
+          return Math.round((completadas / totalTareas.value) * 100)
+        })
+
+        watch(
+          tareas,
+          (nuevaLista) => {
+            localStorage.setItem('mis_tareas_vue', JSON.stringify(nuevaLista))
+          },
+          { deep: true }
+        )
+
+        // Sin <script setup>, es OBLIGATORIO devolver todo lo que usa el HTML
+        return {
+          tareas,
+          nuevoTitulo,
+          nuevaPrioridad,
+          filtroActual,
+          mostrarEstadisticas,
+          agregarTarea,
+          alternarEstado,
+          eliminarTarea,
+          tareasFiltradas,
+          totalTareas,
+          tareasPendientes,
+          porcentajeProgreso
+        }
+      }
+    }).mount('#app')
+  </script>
+</body>
+</html>
