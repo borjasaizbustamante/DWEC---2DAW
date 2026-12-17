@@ -1,0 +1,19 @@
+
+LEEME
+-----
+
+Paar importar estos proyectos: 
+
+- Copia y descomprime el zip donde quieras. 
+- Abre el Visual Studio Code en la carpeta destino.
+- Abre la terminal (ctrl + ñ) 
+- Te colocas en la carpeta del proyecto (la que tiene dentro la carpeta SRC etc)
+- Le das npm install y npm run dev
+- AVISO: Las URL están cambiadas. Para ver los proyectos en funcionamiento, 
+	tienes que usar http://localhost:8080
+	
+Proyectos disponibles:
+
+- zomvuex-master: Proyecto personal para practicar con Vue y Vuex basado en el juego Zombie Dice de Steve Jackson Games
+
+- baby-names-master: Un proyecto sencillo para seleccionar nombres de bebés. Los vas descartando o poniendo en 'quizás'
